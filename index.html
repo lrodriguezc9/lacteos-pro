@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LácteosPro — Gestión de Microempresa</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a17;
+    --text2: #6b6b62;
+    --text3: #9e9e94;
+    --blue: #185FA5;
+    --blue-bg: #e6f1fb;
+    --blue-text: #0C447C;
+    --green: #3B6D11;
+    --green-bg: #eaf3de;
+    --amber: #854F0B;
+    --amber-bg: #FAEEDA;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --sidebar: 210px;
+  }
+  body { font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--bg); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .app { display: flex; flex: 1; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar { width: var(--sidebar); flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100vh; }
+  .sidebar-logo { padding: 18px 16px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 34px; height: 34px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; flex-shrink: 0; }
+  .logo-text .title { font-size: 15px; font-weight: 500; }
+  .logo-text .sub { font-size: 11px; color: var(--text2); }
+  .nav { flex: 1; padding: 10px 8px; overflow-y: auto; }
+  .nav-section { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 14px 8px 6px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: var(--radius); cursor: pointer; font-size: 13px; color: var(--text2); margin-bottom: 1px; transition: all 0.12s; user-select: none; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--blue-bg); color: var(--blue-text); font-weight: 500; }
+  .nav-item i { font-size: 17px; }
+  .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text3); }
+  .sidebar-footer span { display: block; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .topbar { padding: 0 20px; height: 54px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: var(--surface); }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .topbar-title { font-size: 16px; font-weight: 500; }
+  .topbar-badge { font-size: 11px; background: var(--surface2); border: 1px solid var(--border); border-radius: 99px; padding: 2px 10px; color: var(--text2); }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .search-wrap { position: relative; }
+  .search-wrap i { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 15px; pointer-events: none; }
+  .search-input { padding: 6px 10px 6px 30px; border: 1px solid var(--border2); border-radius: var(--radius); font-size: 13px; background: var(--surface2); color: var(--text); width: 200px; outline: none; font-family: inherit; }
+  .search-input:focus { border-color: var(--blue); background: var(--surface); }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 20px; background: var(--bg); }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* BUTTONS */
+  .btn { padding: 7px 14px; border-radius: var(--radius); font-size: 13px; cursor: pointer; border: 1px solid var(--border2); background: var(--surface); color: var(--text); transition: all 0.12s; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #0C447C; }
+  .btn-danger { background: var(--red-bg); color: var(--red); border-color: transparent; font-size: 12px; padding: 4px 9px; }
+  .btn-danger:hover { background: #f7c1c1; }
+  .btn-sm { font-size: 12px; padding: 4px 9px; }
+  .btn-ghost { border-color: transparent; background: transparent; }
+  .btn-ghost:hover { background: var(--surface2); }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+  .stat-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 10px; }
+  .stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .stat-value { font-size: 24px; font-weight: 500; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* TABLES */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .section-title { font-size: 12px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--surface2); padding: 9px 14px; text-align: left; font-weight: 500; font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafaf8; }
+  td.actions { white-space: nowrap; width: 1%; }
+
+  /* BADGES */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-gray { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+
+  /* ALERTS */
+  .alert { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .alert-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #FAC775; }
+  .alert i { font-size: 16px; flex-shrink: 0; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+  .empty-state i { font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.35; }
+  .empty-state p { font-size: 13px; }
+
+  /* FORMULA CARDS */
+  .formula-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 14px; }
+  .formula-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; transition: border-color 0.12s; }
+  .formula-card:hover { border-color: var(--border2); }
+  .formula-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .formula-name { font-weight: 500; font-size: 14px; margin-bottom: 3px; }
+  .formula-yield { font-size: 12px; color: var(--text2); font-family: 'DM Mono', monospace; }
+  .ingr-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .ingr-chip { background: var(--surface2); border: 1px solid var(--border); border-radius: 99px; padding: 2px 9px; font-size: 11px; color: var(--text2); }
+  .formula-process { font-size: 12px; color: var(--text2); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 10px; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; width: 460px; max-width: 95vw; border: 1px solid var(--border2); max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .modal-title { font-size: 15px; font-weight: 500; }
+  .form-group { margin-bottom: 13px; }
+  .form-group label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 5px; font-weight: 500; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 11px; border: 1px solid var(--border2); border-radius: var(--radius); font-size: 13px; background: var(--surface); color: var(--text); font-family: inherit; outline: none; transition: border-color 0.12s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue); }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; z-index: 300; opacity: 0; transform: translateY(8px); transition: all 0.2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .sidebar { width: 52px; }
+    .logo-text, .nav-item span, .sidebar-footer, .nav-section { display: none; }
+    .nav-item { justify-content: center; padding: 10px; }
+    .search-input { width: 120px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .sidebar, .topbar-actions, td.actions, .modal-overlay { display: none !important; }
+    .main { overflow: visible; }
+    .content { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="ti ti-droplet"></i></div>
+      <div class="logo-text">
+        <div class="title">LácteosPro</div>
+        <div class="sub">Gestión empresarial</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+      <div class="nav-section">Producción</div>
+      <div class="nav-item" onclick="showPage('inventario',this)"><i class="ti ti-box"></i><span>Inventario</span></div>
+      <div class="nav-item" onclick="showPage('formulaciones',this)"><i class="ti ti-flask"></i><span>Formulaciones</span></div>
+      <div class="nav-section">Comercial</div>
+      <div class="nav-item" onclick="showPage('compras',this)"><i class="ti ti-shopping-cart"></i><span>Compras</span></div>
+      <div class="nav-item" onclick="showPage('ventas',this)"><i class="ti ti-receipt"></i><span>Ventas</span></div>
+      <div class="nav-section">Contactos</div>
+      <div class="nav-item" onclick="showPage('clientes',this)"><i class="ti ti-users"></i><span>Clientes</span></div>
+      <div class="nav-item" onclick="showPage('proveedores',this)"><i class="ti ti-truck"></i><span>Proveedores</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <span id="footer-date"></span>
+      <span style="margin-top:2px">v1.0 · LácteosPro</span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-badge" id="page-badge"></div>
+      </div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+    <div class="content" id="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="dash-stats"></div>
+        <div class="section-header"><div class="section-title">Alertas de stock bajo</div></div>
+        <div id="dash-alerts"></div>
+        <div class="section-header" style="margin-top:20px"><div class="section-title">Últimas ventas</div></div>
+        <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Cliente</th><th>Monto</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="dash-ventas"></tbody></table></div>
+      </div>
+
+      <!-- INVENTARIO -->
+      <div class="page" id="page-inventario">
+        <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Unidad</th><th>Mín.</th><th>Costo unit.</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="inv-tbody"></tbody></table></div>
+      </div>
+
+      <!-- FORMULACIONES -->
+      <div class="page" id="page-formulaciones">
+        <div class="formula-grid" id="form-list"></div>
+        <div id="form-empty"></div>
+      </div>
+
+      <!-- COMPRAS -->
+      <div class="page" id="page-compras">
+        <div class="table-wrap"><table><thead><tr><th>Proveedor</th><th>Producto</th><th>Cantidad</th><th>Unidad</th><th>Costo unit.</th><th>Total</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="comp-tbody"></tbody></table></div>
+      </div>
+
+      <!-- VENTAS -->
+      <div class="page" id="page-ventas">
+        <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Cliente</th><th>Cantidad</th><th>Precio unit.</th><th>Total</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="ven-tbody"></tbody></table></div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div class="page" id="page-clientes">
+        <div class="table-wrap"><table><thead><tr><th>Nombre / Empresa</th><th>Teléfono</th><th>Correo</th><th>Ciudad</th><th>Tipo</th><th>Acciones</th></tr></thead><tbody id="cli-tbody"></tbody></table></div>
+      </div>
+
+      <!-- PROVEEDORES -->
+      <div class="page" id="page-proveedores">
+        <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Contacto</th><th>Teléfono</th><th>Producto principal</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="prov-tbody"></tbody></table></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Nuevo registro</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveModal()"><i class="ti ti-check"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'lacteospro_v2';
+let DB = JSON.parse(localStorage.getItem(KEY) || 'null');
+if (!DB) {
+  DB = {
+    inventario: [
+      {id:1,nombre:'Leche entera',cat:'Materia prima',stock:500,unidad:'Litros',minimo:100,costo:0.65},
+      {id:2,nombre:'Cuajo líquido',cat:'Aditivo',stock:2,unidad:'Litros',minimo:1,costo:12.0},
+      {id:3,nombre:'Sal refinada',cat:'Aditivo',stock:20,unidad:'Kg',minimo:5,costo:0.50},
+      {id:4,nombre:'Queso fresco 500g',cat:'Producto terminado',stock:45,unidad:'Unidades',minimo:20,costo:3.20},
+      {id:5,nombre:'Yogur natural 1L',cat:'Producto terminado',stock:8,unidad:'Unidades',minimo:15,costo:2.10},
+      {id:6,nombre:'Mantequilla 250g',cat:'Producto terminado',stock:30,unidad:'Unidades',minimo:10,costo:1.80},
+      {id:7,nombre:'Cultivos lácticos',cat:'Aditivo',stock:0.5,unidad:'Kg',minimo:0.2,costo:45.0},
+    ],
+    formulaciones: [
+      {id:1,nombre:'Queso fresco artesanal',rendimiento:'10L leche → 1 Kg queso',ingredientes:['Leche entera (10L)','Cuajo líquido (2ml)','Sal refinada (30g)'],proceso:'Calentar leche a 32°C. Añadir cuajo disuelto en agua fría. Dejar reposar 45 min sin mover. Cortar la cuajada en cubos de 1cm. Calentar suavemente a 38°C revolviendo. Escurrir en molde forrado con tela. Prensar 2h. Salar en superficie y empacar.',categoria:'Queso'},
+      {id:2,nombre:'Yogur natural',rendimiento:'1L leche → 1L yogur',ingredientes:['Leche entera (1L)','Cultivos lácticos (2g)'],proceso:'Pasteurizar leche a 85°C por 15 min. Enfriar rápidamente a 43°C. Inocular cultivos lácticos y mezclar bien. Incubar a 43°C por 6–8 horas sin mover. Refrigerar mínimo 4h antes de consumir.',categoria:'Yogur'},
+      {id:3,nombre:'Mantequilla cremosa',rendimiento:'4L crema → 1 Kg mantequilla',ingredientes:['Crema de leche (4L)','Sal refinada (10g)'],proceso:'Enfriar la crema a 10°C. Batir con batidora hasta que se separe el buttermilk (aprox. 15 min). Escurrir el buttermilk. Lavar la mantequilla con agua helada hasta que salga clara. Amasar con sal. Moldear y refrigerar.',categoria:'Mantequilla'},
+    ],
+    compras: [
+      {id:1,proveedor:'Granja Los Alpes',producto:'Leche entera',cantidad:500,unidad:'Litros',costo:0.65,fecha:'2026-05-20',estado:'Recibida'},
+      {id:2,proveedor:'Insumos Lácteos SA',producto:'Cuajo líquido',cantidad:2,unidad:'Litros',costo:12.0,fecha:'2026-05-18',estado:'Recibida'},
+      {id:3,proveedor:'Granja Los Alpes',producto:'Leche entera',cantidad:300,unidad:'Litros',costo:0.65,fecha:'2026-05-22',estado:'Pendiente'},
+    ],
+    ventas: [
+      {id:1,producto:'Queso fresco 500g',cliente:'Tienda Don Pepe',cantidad:20,precio:5.50,fecha:'2026-05-22',estado:'Pagada'},
+      {id:2,producto:'Yogur natural 1L',cliente:'Supermercado Central',cantidad:30,precio:3.80,fecha:'2026-05-21',estado:'Pagada'},
+      {id:3,producto:'Mantequilla 250g',cliente:'María García',cantidad:5,precio:3.20,fecha:'2026-05-23',estado:'Pendiente'},
+    ],
+    clientes: [
+      {id:1,nombre:'Tienda Don Pepe',telefono:'555-0101',correo:'donpepe@mail.com',ciudad:'San José',tipo:'Mayorista'},
+      {id:2,nombre:'Supermercado Central',telefono:'555-0202',correo:'compras@central.com',ciudad:'Alajuela',tipo:'Mayorista'},
+      {id:3,nombre:'María García',telefono:'555-0303',correo:'maria@mail.com',ciudad:'Heredia',tipo:'Minorista'},
+    ],
+    proveedores: [
+      {id:1,empresa:'Granja Los Alpes',contacto:'Carlos Méndez',telefono:'555-1001',producto:'Leche entera',estado:'Activo'},
+      {id:2,empresa:'Insumos Lácteos SA',contacto:'Laura Vega',telefono:'555-1002',producto:'Cuajo y cultivos',estado:'Activo'},
+      {id:3,empresa:'Empaques del Norte',contacto:'Javier Solano',telefono:'555-1003',producto:'Empaques y moldes',estado:'Activo'},
+    ],
+    nextId: {inv:8,form:4,comp:4,ven:4,cli:4,prov:4}
+  };
+  save();
+}
+
+function save() { localStorage.setItem(KEY, JSON.stringify(DB)); }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+let currentPage = 'dashboard';
+let modalAction = null;
+let editId = null;
+let filterText = '';
+
+// Footer date
+document.getElementById('footer-date').textContent = new Date().toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+
+function showPage(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if(el) el.classList.add('active');
+  currentPage = page;
+  filterText = '';
+  const titles = {dashboard:'Dashboard',inventario:'Inventario',formulaciones:'Formulaciones',compras:'Compras',ventas:'Ventas',clientes:'Clientes',proveedores:'Proveedores'};
+  document.getElementById('page-title').textContent = titles[page];
+  renderPage(page);
+}
+
+function renderPage(p) {
+  const acts = document.getElementById('topbar-actions');
+  const badge = document.getElementById('page-badge');
+  acts.innerHTML = '';
+  badge.textContent = '';
+  const counts = {inventario:DB.inventario.length,formulaciones:DB.formulaciones.length,compras:DB.compras.length,ventas:DB.ventas.length,clientes:DB.clientes.length,proveedores:DB.proveedores.length};
+  if(counts[p]) badge.textContent = counts[p] + ' registros';
+
+  const searchHtml = `<div class="search-wrap"><i class="ti ti-search"></i><input class="search-input" placeholder="Buscar..." oninput="filterText=this.value;renderPage('${p}')" value="${filterText}"></div>`;
+  if(p==='dashboard') { renderDashboard(); }
+  else if(p==='inventario') { renderInventario(); acts.innerHTML = searchHtml + `<button class="btn btn-primary" onclick="openModal('inv')"><i class="ti ti-plus"></i> Nuevo</button>`; }
+  else if(p==='formulaciones') { renderFormulaciones(); acts.innerHTML = searchHtml + `<button class="btn btn-primary" onclick="openModal('form')"><i class="ti ti-plus"></i> Nueva fórmula</button>`; }
+  else if(p==='compras') { renderCompras(); acts.innerHTML = searchHtml + `<button class="btn btn-primary" onclick="openModal('comp')"><i class="ti ti-plus"></i> Nueva compra</button>`; }
+  else if(p==='ventas') { renderVentas(); acts.innerHTML = searchHtml + `<button class="btn btn-primary" onclick="openModal('ven')"><i class="ti ti-plus"></i> Nueva venta</button>`; }
+  else if(p==='clientes') { renderClientes(); acts.innerHTML = searchHtml + `<button class="btn btn-primary" onclick="openModal('cli')"><i class="ti ti-plus"></i> Nuevo cliente</button>`; }
+  else if(p==='proveedores') { renderProveedores(); acts.innerHTML = searchHtml + `<button class="btn btn-primary" onclick="openModal('prov')"><i class="ti ti-plus"></i> Nuevo proveedor</button>`; }
+}
+
+function filt(arr, keys) {
+  if(!filterText.trim()) return arr;
+  const q = filterText.toLowerCase();
+  return arr.filter(r => keys.some(k => String(r[k]||'').toLowerCase().includes(q)));
+}
+
+function renderDashboard() {
+  const tventa = DB.ventas.reduce((a,v)=>a+(v.cantidad*v.precio),0);
+  const tcompra = DB.compras.reduce((a,c)=>a+(c.cantidad*c.costo),0);
+  const bajos = DB.inventario.filter(i=>i.stock<=i.minimo);
+  const pendVentas = DB.ventas.filter(v=>v.estado==='Pendiente').length;
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon" style="background:var(--blue-bg);color:var(--blue)"><i class="ti ti-box"></i></div><div class="stat-label">Productos</div><div class="stat-value">${DB.inventario.length}</div><div class="stat-sub">${bajos.length} con stock bajo</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--green-bg);color:var(--green)"><i class="ti ti-receipt"></i></div><div class="stat-label">Ventas totales</div><div class="stat-value">$${tventa.toFixed(2)}</div><div class="stat-sub">${pendVentas} pendientes de pago</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--amber-bg);color:var(--amber)"><i class="ti ti-shopping-cart"></i></div><div class="stat-label">Compras totales</div><div class="stat-value">$${tcompra.toFixed(2)}</div><div class="stat-sub">${DB.compras.length} registros</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#f0efe9;color:var(--text2)"><i class="ti ti-users"></i></div><div class="stat-label">Clientes</div><div class="stat-value">${DB.clientes.length}</div><div class="stat-sub">${DB.proveedores.length} proveedores activos</div></div>
+  `;
+  const ad = document.getElementById('dash-alerts');
+  if(!bajos.length) ad.innerHTML='<p style="font-size:13px;color:var(--text3);margin-bottom:12px"><i class="ti ti-check" style="color:var(--green)"></i> Sin alertas de stock bajo.</p>';
+  else ad.innerHTML = bajos.map(i=>`<div class="alert alert-amber"><i class="ti ti-alert-triangle"></i><span><strong>${i.nombre}</strong>: ${i.stock} ${i.unidad} disponibles (mínimo: ${i.minimo})</span></div>`).join('');
+  const ultV = [...DB.ventas].reverse().slice(0,6);
+  document.getElementById('dash-ventas').innerHTML = ultV.length
+    ? ultV.map(v=>`<tr><td>${v.producto}</td><td>${v.cliente}</td><td style="font-family:'DM Mono',monospace">$${(v.cantidad*v.precio).toFixed(2)}</td><td>${v.fecha}</td><td>${v.estado==='Pagada'?'<span class="badge badge-green">Pagada</span>':'<span class="badge badge-amber">Pendiente</span>'}</td></tr>`).join('')
+    : '<tr><td colspan="5"><div class="empty-state"><i class="ti ti-receipt"></i><p>Sin ventas registradas</p></div></td></tr>';
+}
+
+function renderInventario() {
+  const data = filt(DB.inventario, ['nombre','cat','unidad']);
+  document.getElementById('inv-tbody').innerHTML = data.length
+    ? data.map(i=>{
+        const est = i.stock<=0 ? '<span class="badge badge-red">Agotado</span>' : i.stock<=i.minimo ? '<span class="badge badge-amber">Stock bajo</span>' : '<span class="badge badge-green">Normal</span>';
+        return `<tr><td><strong>${i.nombre}</strong></td><td><span class="badge badge-gray">${i.cat}</span></td><td style="font-family:'DM Mono',monospace">${i.stock}</td><td>${i.unidad}</td><td>${i.minimo}</td><td style="font-family:'DM Mono',monospace">$${i.costo.toFixed(2)}</td><td>${est}</td><td class="actions"><button class="btn btn-sm btn-ghost" onclick="editReg('inv',${i.id})" title="Editar"><i class="ti ti-edit"></i></button> <button class="btn btn-danger btn-sm" onclick="delReg('inv',${i.id})" title="Eliminar"><i class="ti ti-trash"></i></button></td></tr>`;
+      }).join('')
+    : '<tr><td colspan="8"><div class="empty-state"><i class="ti ti-box"></i><p>Sin productos en inventario</p></div></td></tr>';
+}
+
+function renderFormulaciones() {
+  const data = filt(DB.formulaciones, ['nombre','categoria','rendimiento']);
+  const fl = document.getElementById('form-list');
+  const fe = document.getElementById('form-empty');
+  if(!data.length) {
+    fl.innerHTML='';
+    fe.innerHTML='<div class="empty-state"><i class="ti ti-flask"></i><p>Sin formulaciones registradas</p></div>';
+    return;
+  }
+  fe.innerHTML='';
+  fl.innerHTML = data.map(f=>`
+    <div class="formula-card">
+      <div class="formula-header">
+        <div><div class="formula-name">${f.nombre}</div><div class="formula-yield">${f.rendimiento}</div></div>
+        <div style="display:flex;gap:6px;align-items:center"><span class="badge badge-blue">${f.categoria}</span></div>
+      </div>
+      <div class="ingr-list">${f.ingredientes.map(i=>`<span class="ingr-chip"><i class="ti ti-point"></i> ${i}</span>`).join('')}</div>
+      <div class="formula-process">${f.proceso}</div>
+      <div style="display:flex;gap:6px;margin-top:12px"><button class="btn btn-sm btn-ghost" onclick="editReg('form',${f.id})"><i class="ti ti-edit"></i> Editar</button><button class="btn btn-danger btn-sm" onclick="delReg('form',${f.id})"><i class="ti ti-trash"></i> Eliminar</button></div>
+    </div>`).join('');
+}
+
+function renderCompras() {
+  const data = filt(DB.compras, ['proveedor','producto','estado']);
+  document.getElementById('comp-tbody').innerHTML = data.length
+    ? data.map(c=>`<tr><td>${c.proveedor}</td><td>${c.producto}</td><td>${c.cantidad}</td><td>${c.unidad}</td><td style="font-family:'DM Mono',monospace">$${c.costo.toFixed(2)}</td><td style="font-family:'DM Mono',monospace"><strong>$${(c.cantidad*c.costo).toFixed(2)}</strong></td><td>${c.fecha}</td><td>${c.estado==='Recibida'?'<span class="badge badge-green">Recibida</span>':'<span class="badge badge-amber">Pendiente</span>'}</td></tr>`).join('')
+    : '<tr><td colspan="8"><div class="empty-state"><i class="ti ti-shopping-cart"></i><p>Sin compras registradas</p></div></td></tr>';
+}
+
+function renderVentas() {
+  const data = filt(DB.ventas, ['producto','cliente','estado']);
+  document.getElementById('ven-tbody').innerHTML = data.length
+    ? data.map(v=>`<tr><td>${v.producto}</td><td>${v.cliente}</td><td>${v.cantidad}</td><td style="font-family:'DM Mono',monospace">$${v.precio.toFixed(2)}</td><td style="font-family:'DM Mono',monospace"><strong>$${(v.cantidad*v.precio).toFixed(2)}</strong></td><td>${v.fecha}</td><td>${v.estado==='Pagada'?'<span class="badge badge-green">Pagada</span>':'<span class="badge badge-amber">Pendiente</span>'}</td></tr>`).join('')
+    : '<tr><td colspan="7"><div class="empty-state"><i class="ti ti-receipt"></i><p>Sin ventas registradas</p></div></td></tr>';
+}
+
+function renderClientes() {
+  const data = filt(DB.clientes, ['nombre','telefono','correo','ciudad','tipo']);
+  document.getElementById('cli-tbody').innerHTML = data.length
+    ? data.map(c=>`<tr><td><strong>${c.nombre}</strong></td><td>${c.telefono}</td><td>${c.correo}</td><td>${c.ciudad}</td><td><span class="badge ${c.tipo==='Mayorista'?'badge-blue':'badge-green'}">${c.tipo}</span></td><td class="actions"><button class="btn btn-sm btn-ghost" onclick="editReg('cli',${c.id})"><i class="ti ti-edit"></i></button> <button class="btn btn-danger btn-sm" onclick="delReg('cli',${c.id})"><i class="ti ti-trash"></i></button></td></tr>`).join('')
+    : '<tr><td colspan="6"><div class="empty-state"><i class="ti ti-users"></i><p>Sin clientes registrados</p></div></td></tr>';
+}
+
+function renderProveedores() {
+  const data = filt(DB.proveedores, ['empresa','contacto','telefono','producto','estado']);
+  document.getElementById('prov-tbody').innerHTML = data.length
+    ? data.map(p=>`<tr><td><strong>${p.empresa}</strong></td><td>${p.contacto}</td><td>${p.telefono}</td><td>${p.producto}</td><td><span class="badge ${p.estado==='Activo'?'badge-green':'badge-red'}">${p.estado}</span></td><td class="actions"><button class="btn btn-sm btn-ghost" onclick="editReg('prov',${p.id})"><i class="ti ti-edit"></i></button> <button class="btn btn-danger btn-sm" onclick="delReg('prov',${p.id})"><i class="ti ti-trash"></i></button></td></tr>`).join('')
+    : '<tr><td colspan="6"><div class="empty-state"><i class="ti ti-truck"></i><p>Sin proveedores registrados</p></div></td></tr>';
+}
+
+/* MODALES */
+const MODALS = {
+  inv: d=>`
+    <div class="form-group"><label>Nombre del producto</label><input id="f-nombre" value="${d.nombre||''}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Categoría</label><select id="f-cat"><option ${(d.cat||'')==='Materia prima'?'selected':''}>Materia prima</option><option ${(d.cat||'')==='Aditivo'?'selected':''}>Aditivo</option><option ${(d.cat||'')==='Producto terminado'?'selected':''}>Producto terminado</option><option ${(d.cat||'')==='Empaque'?'selected':''}>Empaque</option></select></div>
+      <div class="form-group"><label>Unidad de medida</label><input id="f-unidad" value="${d.unidad||''}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Stock actual</label><input id="f-stock" type="number" step="any" value="${d.stock||0}"></div>
+      <div class="form-group"><label>Stock mínimo</label><input id="f-minimo" type="number" step="any" value="${d.minimo||0}"></div>
+    </div>
+    <div class="form-group"><label>Costo unitario ($)</label><input id="f-costo" type="number" step="0.01" value="${d.costo||0}"></div>`,
+  form: d=>`
+    <div class="form-group"><label>Nombre de la fórmula</label><input id="f-nombre" value="${d.nombre||''}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Categoría</label><select id="f-cat"><option ${(d.categoria||'')==='Queso'?'selected':''}>Queso</option><option ${(d.categoria||'')==='Yogur'?'selected':''}>Yogur</option><option ${(d.categoria||'')==='Mantequilla'?'selected':''}>Mantequilla</option><option ${(d.categoria||'')==='Crema'?'selected':''}>Crema</option><option ${(d.categoria||'')==='Otro'?'selected':''}>Otro</option></select></div>
+      <div class="form-group"><label>Rendimiento</label><input id="f-rend" placeholder="Ej: 10L → 1Kg" value="${d.rendimiento||''}"></div>
+    </div>
+    <div class="form-group"><label>Ingredientes (separados por coma)</label><input id="f-ingr" placeholder="Leche (10L), Cuajo (2ml)..." value="${(d.ingredientes||[]).join(', ')}"></div>
+    <div class="form-group"><label>Proceso de elaboración</label><textarea id="f-proceso">${d.proceso||''}</textarea></div>`,
+  comp: d=>`
+    <div class="form-row">
+      <div class="form-group"><label>Proveedor</label><select id="f-prov">${DB.proveedores.map(p=>`<option ${(d.proveedor||'')===p.empresa?'selected':''}>${p.empresa}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Producto</label><input id="f-prod" value="${d.producto||''}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Cantidad</label><input id="f-cant" type="number" step="any" value="${d.cantidad||0}"></div>
+      <div class="form-group"><label>Unidad</label><input id="f-unidad" value="${d.unidad||''}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Costo unitario ($)</label><input id="f-costo" type="number" step="0.01" value="${d.costo||0}"></div>
+      <div class="form-group"><label>Estado</label><select id="f-estado"><option ${(d.estado||'')==='Pendiente'?'selected':''}>Pendiente</option><option ${(d.estado||'')==='Recibida'?'selected':''}>Recibida</option></select></div>
+    </div>
+    <div class="form-group"><label>Fecha</label><input id="f-fecha" type="date" value="${d.fecha||new Date().toISOString().split('T')[0]}"></div>`,
+  ven: d=>`
+    <div class="form-row">
+      <div class="form-group"><label>Producto</label><select id="f-prod">${DB.inventario.map(i=>`<option ${(d.producto||'')===i.nombre?'selected':''}>${i.nombre}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Cliente</label><select id="f-cli">${DB.clientes.map(c=>`<option ${(d.cliente||'')===c.nombre?'selected':''}>${c.nombre}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Cantidad</label><input id="f-cant" type="number" step="any" value="${d.cantidad||0}"></div>
+      <div class="form-group"><label>Precio unitario ($)</label><input id="f-precio" type="number" step="0.01" value="${d.precio||0}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Estado de pago</label><select id="f-estado"><option ${(d.estado||'')==='Pendiente'?'selected':''}>Pendiente</option><option ${(d.estado||'')==='Pagada'?'selected':''}>Pagada</option></select></div>
+      <div class="form-group"><label>Fecha</label><input id="f-fecha" type="date" value="${d.fecha||new Date().toISOString().split('T')[0]}"></div>
+    </div>`,
+  cli: d=>`
+    <div class="form-group"><label>Nombre / Empresa</label><input id="f-nombre" value="${d.nombre||''}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Teléfono</label><input id="f-tel" value="${d.telefono||''}"></div>
+      <div class="form-group"><label>Correo electrónico</label><input id="f-correo" value="${d.correo||''}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Ciudad</label><input id="f-ciudad" value="${d.ciudad||''}"></div>
+      <div class="form-group"><label>Tipo</label><select id="f-tipo"><option ${(d.tipo||'')==='Minorista'?'selected':''}>Minorista</option><option ${(d.tipo||'')==='Mayorista'?'selected':''}>Mayorista</option></select></div>
+    </div>`,
+  prov: d=>`
+    <div class="form-row">
+      <div class="form-group"><label>Empresa</label><input id="f-empresa" value="${d.empresa||''}"></div>
+      <div class="form-group"><label>Persona de contacto</label><input id="f-cont" value="${d.contacto||''}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Teléfono</label><input id="f-tel" value="${d.telefono||''}"></div>
+      <div class="form-group"><label>Producto principal</label><input id="f-prod" value="${d.producto||''}"></div>
+    </div>
+    <div class="form-group"><label>Estado</label><select id="f-estado"><option ${(d.estado||'')==='Activo'?'selected':''}>Activo</option><option ${(d.estado||'')==='Inactivo'?'selected':''}>Inactivo</option></select></div>`,
+};
+
+const MODAL_TITLES = {inv:'Producto de Inventario',form:'Formulación',comp:'Orden de Compra',ven:'Venta',cli:'Cliente',prov:'Proveedor'};
+const MAP = {inv:'inventario',form:'formulaciones',comp:'compras',ven:'ventas',cli:'clientes',prov:'proveedores'};
+
+function openModal(type, data={}) {
+  modalAction = type;
+  editId = data.id || null;
+  document.getElementById('modal-title').textContent = (editId?'Editar ':'Nuevo/a ') + MODAL_TITLES[type];
+  document.getElementById('modal-body').innerHTML = MODALS[type](data);
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(()=>{ const el = document.querySelector('#modal-body input'); if(el) el.focus(); }, 50);
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+const g = id => { const el=document.getElementById(id); return el ? el.value : ''; };
+
+function saveModal() {
+  const t = modalAction;
+  let record;
+  if(t==='inv') record={nombre:g('f-nombre'),cat:g('f-cat'),unidad:g('f-unidad'),stock:parseFloat(g('f-stock'))||0,minimo:parseFloat(g('f-minimo'))||0,costo:parseFloat(g('f-costo'))||0};
+  else if(t==='form') record={nombre:g('f-nombre'),categoria:g('f-cat'),rendimiento:g('f-rend'),ingredientes:g('f-ingr').split(',').map(s=>s.trim()).filter(Boolean),proceso:g('f-proceso')};
+  else if(t==='comp') record={proveedor:g('f-prov'),producto:g('f-prod'),cantidad:parseFloat(g('f-cant'))||0,unidad:g('f-unidad'),costo:parseFloat(g('f-costo'))||0,estado:g('f-estado'),fecha:g('f-fecha')};
+  else if(t==='ven') record={producto:g('f-prod'),cliente:g('f-cli'),cantidad:parseFloat(g('f-cant'))||0,precio:parseFloat(g('f-precio'))||0,estado:g('f-estado'),fecha:g('f-fecha')};
+  else if(t==='cli') record={nombre:g('f-nombre'),telefono:g('f-tel'),correo:g('f-correo'),ciudad:g('f-ciudad'),tipo:g('f-tipo')};
+  else if(t==='prov') record={empresa:g('f-empresa'),contacto:g('f-cont'),telefono:g('f-tel'),producto:g('f-prod'),estado:g('f-estado')};
+
+  if(editId) {
+    const idx = DB[MAP[t]].findIndex(r=>r.id===editId);
+    if(idx>=0) DB[MAP[t]][idx] = {...DB[MAP[t]][idx],...record};
+    toast('Registro actualizado correctamente');
+  } else {
+    record.id = DB.nextId[t]++;
+    DB[MAP[t]].push(record);
+    toast('Registro guardado correctamente');
+  }
+  save();
+  closeModal();
+  renderPage(currentPage);
+}
+
+function editReg(type, id) {
+  const rec = DB[MAP[type]].find(r=>r.id===id);
+  if(rec) openModal(type, rec);
+}
+
+function delReg(type, id) {
+  if(!confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')) return;
+  DB[MAP[type]] = DB[MAP[type]].filter(r=>r.id!==id);
+  save();
+  toast('Registro eliminado');
+  renderPage(currentPage);
+}
+
+// Keyboard shortcut: Escape to close modal
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+renderPage('dashboard');
+</script>
+</body>
+</html>
